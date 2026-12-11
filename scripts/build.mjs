@@ -83,7 +83,7 @@ const html = `<!doctype html>
 ${body}
 <footer>
   <p class="add-link"><a class="back" href="add/">Add a dinner</a></p>
-  <p>Kept by Aaryaa. Dishes from Michelle and whoever brought something. The prints are made by an image model, from the fish on Michelle’s table runner.</p>
+  <p>i’ll miss sunday dinners! - aaryaa</p>
 </footer>
 </main>
 </body>
