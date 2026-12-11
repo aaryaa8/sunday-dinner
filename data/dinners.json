@@ -221,6 +221,24 @@
         "w": 720,
         "h": 535
       }
+    },
+    {
+      "date": "2026-12-30",
+      "menu": [
+        "test pasta",
+        "test wine",
+        "test tofu with soy sauce"
+      ],
+      "note": "test",
+      "print": {
+        "file": "prints/2026-12-30.webp",
+        "dish": "test tofu with soy sauce",
+        "subject": "A block of tofu cut into six rectangular cubes, arranged in a shallow dish with a dark soy sauce pool, a few scallion rings scattered on top, and one pair of chopsticks resting beside it.",
+        "ink": null,
+        "seed": 8287,
+        "w": 720,
+        "h": 549
+      }
     }
   ]
 }
