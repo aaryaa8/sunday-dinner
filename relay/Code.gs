@@ -8,7 +8,7 @@
  *
  * Script properties (Project Settings > Script properties):
  *   GITHUB_TOKEN  fine-grained token, this repository only, Contents: read and write
- *   FORM_KEY      the secret in Michelle's link (…/add/#FORM_KEY); lets her change a dinner
+ *   FORM_KEY      the secret in Michelle's link (…/add/#FORM_KEY); lets her change or remove a dinner
  * Deploy > New deployment > Web app: execute as Me, access Anyone.
  */
 const REPO = 'aaryaa8/sunday-dinner';
@@ -53,6 +53,22 @@ function handle(body, env) {
     if (!(Number(body.typing_ms) >= 3000)) return no('That was quick. Check the form and press the button again.');
   }
 
+  const gh = { Authorization: 'Bearer ' + env.token, Accept: 'application/vnd.github+json',
+               'X-GitHub-Api-Version': '2022-11-28' };
+  const dispatch = (payload) => env.fetch('https://api.github.com/repos/' + REPO + '/dispatches', {
+    method: 'post', contentType: 'application/json', headers: gh,
+    payload: JSON.stringify({ event_type: 'add-dinner', client_payload: payload }),
+  });
+
+  if (body.remove === true) {
+    if (!trusted) return no('Only Michelle can remove a dinner.');
+    const date = String(body.date || '');
+    if (!/^20\d\d-\d\d-\d\d$/.test(date)) return no('Pick a date.');
+    const r = dispatch({ remove: true, date: date, trusted: true });
+    if (r.status !== 204) return no("That didn't go through (GitHub said " + r.status + '). Tell Aaryaa.');
+    return { ok: true, date: date, removed: true };
+  }
+
   const d = clean(body.dinner || {});
   if (typeof d === 'string') return no(d);
 
@@ -60,8 +76,6 @@ function handle(body, env) {
   const sent = Number(env.cache.get(hour) || 0);
   if (!trusted && sent >= SENDS_PER_HOUR) return no('Lots of dinners sent this hour. Try again later.');
 
-  const gh = { Authorization: 'Bearer ' + env.token, Accept: 'application/vnd.github+json',
-               'X-GitHub-Api-Version': '2022-11-28' };
   if (!trusted) {
     const r = env.fetch('https://api.github.com/repos/' + REPO + '/contents/data/dinners.json?ref=main',
                         { headers: Object.assign({}, gh, { Accept: 'application/vnd.github.raw+json' }) });
@@ -71,11 +85,7 @@ function handle(body, env) {
     }
   }
 
-  const r = env.fetch('https://api.github.com/repos/' + REPO + '/dispatches', {
-    method: 'post', contentType: 'application/json', headers: gh,
-    payload: JSON.stringify({ event_type: 'add-dinner',
-                              client_payload: { dinner: d, trusted: trusted, new_print: body.new_print === true } }),
-  });
+  const r = dispatch({ dinner: d, trusted: trusted, new_print: body.new_print === true });
   if (r.status !== 204) return no("That didn't go through (GitHub said " + r.status + '). Tell Aaryaa.');
   env.cache.put(hour, String(sent + 1), 3600);
   return { ok: true, date: d.date };

@@ -10,8 +10,9 @@ in .github/workflows/site.yml then runs this script, which:
   3. commits data/dinners.json and the print to main, retrying if another
      dinner was saved at the same moment.
 
-A date that already has a dinner can only be changed when the relay marks the
-post as trusted, which it does for Michelle's link (the key after # in /add/#key).
+A date that already has a dinner can only be changed, or removed, when the relay
+marks the post as trusted, which it does for Michelle's link (the key after # in
+/add/#key). A removal takes the dinner, its print and its drawing off main.
 
 Test locally against a scratch clone:
   GITHUB_EVENT_PATH=event.json python3 scripts/add_dinner.py
@@ -20,6 +21,7 @@ import datetime as dt
 import json
 import os
 import random
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -76,10 +78,51 @@ def make(entry):
     return meta, make_print.webp_bytes(img), make_print.webp_bytes(raw, quality=92)
 
 
+def commit_and_push(message, attempt):
+    """Commit what's staged and push. False means another change landed first: start again."""
+    git("-c", "user.name=Sunday Dinner form",
+        "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+        "commit", "--quiet", "-m", message, "-m", "Sent from the form.")
+    try:
+        git("push", "--quiet", "origin", f"HEAD:{BRANCH}")
+        return True
+    except subprocess.CalledProcessError:
+        if attempt < 3:
+            return False
+        raise
+
+
+def remove(date):
+    """Take one dinner off the page, with its print and drawing. Michelle's link only."""
+    for attempt in range(4):
+        git("fetch", "--quiet", "origin", BRANCH)
+        git("reset", "--quiet", "--hard", f"origin/{BRANCH}")
+        data = json.loads(DATA.read_text())
+        if not any(d["date"] == date for d in data["dinners"]):
+            say(f"{human(date)} isn't on the page, so there was nothing to remove.")
+            output(changed="false")
+            return
+        data["dinners"] = [d for d in data["dinners"] if d["date"] != date]
+        DATA.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+        for f in (ROOT / "public" / "prints" / f"{date}.webp", ROOT / "pipeline" / "raw" / f"{date}.webp"):
+            f.unlink(missing_ok=True)
+        git("add", "-A", "data", "public/prints", "pipeline/raw")
+        if commit_and_push(f"Remove the dinner on {human(date)}", attempt):
+            say(f"Removed {human(date)}.")
+            output(changed="true")
+            return
+
+
 def main():
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
     p = event.get("client_payload") or {}
     trusted = p.get("trusted") is True
+    if p.get("remove") is True:
+        date = str(p.get("date") or "")
+        if not trusted or not re.fullmatch(r"20\d\d-\d\d-\d\d", date):
+            say("Not removed: only Michelle's link can remove a dinner.", "error")
+            sys.exit(1)
+        return remove(date)
     try:
         entry = clean_dinner(p.get("dinner") or {})
     except Refused as e:
@@ -127,15 +170,8 @@ def main():
 
         what = "No dinner" if e.get("skipped") else ("Update dinner" if old else "Dinner")
         git("add", "-A", "data", "public/prints", "pipeline/raw")
-        git("-c", "user.name=Sunday Dinner form",
-            "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
-            "commit", "--quiet", "-m", f"{what} on {human(date)}", "-m", "Sent from the form.")
-        try:
-            git("push", "--quiet", "origin", f"HEAD:{BRANCH}")
-        except subprocess.CalledProcessError:
-            if attempt < 3:
-                continue                       # another dinner landed first: start again from it
-            raise
+        if not commit_and_push(f"{what} on {human(date)}", attempt):
+            continue                           # another dinner landed first: start again from it
         say(f"Saved {human(date)}{' with a new print' if wants and made else ''}.")
         output(changed="true")
         return

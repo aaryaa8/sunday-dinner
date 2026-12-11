@@ -105,9 +105,14 @@ footer .add-link { margin-bottom: 10px; font-size: 18px; }
 }
 .add button.primary { color: var(--cotton); background: var(--slate); }
 .add button:disabled { opacity: .45; cursor: default; }
+/* Michelle's link only: set apart from Save, in the same red as a form error */
+.add button.remove { margin-left: auto; color: #A43A1E; border-color: transparent; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.add button.remove.armed { color: var(--cotton); background: #A43A1E; border-color: #A43A1E; text-decoration: none; }
 @media (hover: hover) {
   .add button:not(:disabled):hover { background: #E4E7EC; }
   .add button.primary:not(:disabled):hover { background: var(--ink); }
+  .add button.remove:not(:disabled):not(.armed):hover { background: transparent; border-color: #A43A1E; }
+  .add button.remove.armed:not(:disabled):hover { background: #8A2F17; }
 }
 .notice, .done-line { font-size: 21px; max-width: 26em; }
 [hidden] { display: none !important; }
@@ -123,4 +128,8 @@ footer .add-link { margin-bottom: 10px; font-size: 18px; }
   .note { font-size: 20px; }
   h1 { font-size: 40px; }
   .print { width: 38%; margin: 4px -4px 6px 10px; }
+  /* Remove sits under Save, on the same left edge */
+  .actions { flex-direction: column; align-items: flex-start; }
+  .add button.remove { margin: 4px 0 0; padding-inline: 0; }
+  .add button.remove.armed { padding-inline: 20px; }
 }

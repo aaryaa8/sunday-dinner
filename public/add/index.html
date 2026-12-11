@@ -64,6 +64,7 @@
 
   <div class="actions">
     <button type="button" class="primary" id="send">Add this dinner</button>
+    <button type="button" class="remove" id="remove" hidden>Remove this dinner</button>
   </div>
 </form>
 
@@ -82,7 +83,7 @@
 
   const $ = (id) => document.getElementById(id);
   const KEY = "sd-form-key";
-  let key = null, dinners = [], busy = false;
+  let key = null, dinners = [], busy = false, armed = false;
   const opened = Date.now();
 
   // Michelle's key arrives once in the link's #, then lives in this browser
@@ -119,6 +120,11 @@
     $("print-hint").hidden = !!old;
     $("send").textContent = old ? "Save the changes" : skipped ? "Save" : "Add this dinner";
     $("send").disabled = busy || locked();
+    // Michelle's link can take a dinner off the page: one press asks, the second removes it
+    $("remove").hidden = !(key && old);
+    $("remove").disabled = busy;
+    $("remove").classList.toggle("armed", armed);
+    $("remove").textContent = armed ? "Yes, remove it" : "Remove this dinner";
   }
 
   let shown = null;   // the saved dinner whose details are in the fields right now
@@ -126,6 +132,7 @@
   function fill() {
     const old = existing();
     $("newprint").checked = false;
+    armed = false;
     if (!old && shown) {
       // moving off a saved dinner: start clean, so its details aren't sent with a new one
       $("skipped").checked = false;
@@ -188,6 +195,44 @@
     line(`${human(sent.date)} is taking longer than it should. Look at the page in a few minutes, and if the dinner isn't there, tell Aaryaa.`);
   }
 
+  async function watchRemoval(date) {
+    const start = Date.now();
+    const line = (t) => { $("done-line").textContent = t; };
+    line(`${human(date)} is being taken off the page. That takes a minute or two.`);
+    while (Date.now() - start < 9 * 60 * 1000) {
+      await sleep(15000);
+      try {
+        if (!(await load()).some((x) => x.date === date)) {
+          line(`${human(date)} is removed. The page catches up within a minute.`);
+          return;
+        }
+      } catch (e) { /* keep waiting */ }
+    }
+    line(`Removing ${human(date)} is taking longer than it should. Look at the page in a few minutes, and if the dinner is still there, tell Aaryaa.`);
+  }
+
+  async function removeDinner() {
+    const old = existing();
+    if (!key || !old) return;
+    if (!armed) {
+      armed = true; refresh();
+      say(`This takes ${human(old.date)} and its print off the page. Press again to remove it.`);
+      return;
+    }
+    busy = true; armed = false; refresh(); say("Sending.");
+    try {
+      const r = await fetch(RELAY, { method: "POST", body: JSON.stringify({ remove: true, date: old.date, key }) });
+      const res = await r.json();
+      if (!res.ok) throw new Error(res.error || "That didn't go through. Try again in a minute.");
+      $("form").hidden = true; $("done").hidden = false;
+      watchRemoval(old.date);
+    } catch (e) {
+      say(e instanceof SyntaxError || e instanceof TypeError ? "That didn't go through. Check the connection and try again." : e.message, "bad");
+    } finally {
+      busy = false; refresh();
+    }
+  }
+
   async function send() {
     if (!$("date").value) return say("Pick a date first.", "bad");
     if (!RELAY) return say("The form isn't connected yet. Tell Aaryaa.", "bad");
@@ -217,6 +262,7 @@
   $("date").addEventListener("change", fill);
   $("skipped").addEventListener("change", refresh);
   $("send").addEventListener("click", send);
+  $("remove").addEventListener("click", removeDinner);
   $("form").addEventListener("submit", (e) => e.preventDefault());
 
   load().then((d) => { dinners = d; fill(); }).catch(() => refresh());
