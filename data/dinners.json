@@ -206,6 +206,21 @@
         "ink": null,
         "seed": 7038
       }
+    },
+    {
+      "date": "2030-01-03",
+      "menu": [
+        "Test soup"
+      ],
+      "print": {
+        "file": "prints/2030-01-03.webp",
+        "dish": "Test soup",
+        "subject": "A single bowl of soup with a smooth surface, a few floating herb leaves, and one visible spoon resting against the rim.",
+        "ink": null,
+        "seed": 8000,
+        "w": 720,
+        "h": 578
+      }
     }
   ]
 }
