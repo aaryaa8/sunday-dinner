@@ -7,13 +7,17 @@
   --ink-soft: #3A3D4C;
   --cobalt: #2A5EA3;         /* the zigzag's ink, from the runner photo */
   --slate: #242D40;          /* the frame band's ink */
-  --oak: #CDAE8A;            /* the table under the runner; public/runner/oak.webp */
+  --oak: #B07D46;            /* Michelle's table, from public/runner/table.webp */
   --edge: 88px;              /* printed border, lifted from the runner photo */
   --pad: clamp(22px, 5vw, 52px);
 }
 
 * { box-sizing: border-box; }
-html { background: var(--oak) url(runner/oak.webp) center top / 260px auto repeat; -webkit-text-size-adjust: 100%; }
+html { background: var(--oak); -webkit-text-size-adjust: 100%; }
+/* Michelle's table, from photos of it (docs/research/table in the private repo). Only wide screens show it. */
+@media (min-width: 821px) {
+  html { background: var(--oak) url(runner/table.webp) center / cover fixed; }
+}
 body { margin: 0; color: var(--ink); font: 400 19px/1.45 "Alegreya", Georgia, serif; font-variant-numeric: oldstyle-nums; }
 ::selection { background: var(--cobalt); color: var(--cotton); }
 a { color: inherit; text-decoration: none; }
