@@ -81,6 +81,7 @@ const html = `<!doctype html>
 <body>
 <main class="runner">
 <header>
+  <img class="mark" src="radish.webp" alt="" width="54" height="84">
   <h1>Sunday Dinner</h1>
   <p class="intro">${intro}</p>
 </header>

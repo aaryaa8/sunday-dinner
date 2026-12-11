@@ -53,7 +53,9 @@ a:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 3px; border-
   .runner { margin-inline: calc(-1 * var(--hem)); }
 }
 
-header { margin-bottom: 56px; }
+header { margin-bottom: 56px; display: flow-root; }
+/* the radish: Aaryaa's watercolour, the one painted thing on the runner (pipeline/logo.py) */
+.mark { float: right; width: auto; height: 84px; margin: 0 -4px 12px 24px; }
 h1 { font-size: clamp(44px, 9vw, 64px); line-height: 1; font-weight: 700; margin: 0 0 14px; letter-spacing: -0.01em; text-wrap: balance; }
 .intro { margin: 0; max-width: 30em; font-size: 20px; color: var(--ink-soft); text-wrap: pretty; }
 
@@ -123,6 +125,7 @@ footer .add-link { margin-bottom: 10px; font-size: 18px; }
   .menu { font-size: 21px; }
   .note { font-size: 20px; }
   h1 { font-size: 40px; }
+  .mark { height: 64px; margin-left: 16px; }
   .print { width: 38%; margin: 4px -4px 6px 10px; }
   /* Remove sits under Save, on the same left edge */
   .actions { flex-direction: column; align-items: flex-start; }
