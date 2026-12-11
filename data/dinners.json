@@ -206,6 +206,11 @@
         "ink": null,
         "seed": 7038
       }
+    },
+    {
+      "date": "2030-01-06",
+      "skipped": true,
+      "note": "relay test"
     }
   ]
 }
