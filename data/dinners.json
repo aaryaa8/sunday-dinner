@@ -206,39 +206,6 @@
         "ink": null,
         "seed": 7038
       }
-    },
-    {
-      "date": "2026-12-23",
-      "menu": [
-        "test soup"
-      ],
-      "print": {
-        "file": "prints/2026-12-23.webp",
-        "dish": "test soup",
-        "subject": "A single bowl of soup with a smooth surface, a few floating round shapes, and a spoon resting beside it, the rim visible all around.",
-        "ink": null,
-        "seed": 9520,
-        "w": 720,
-        "h": 535
-      }
-    },
-    {
-      "date": "2026-12-30",
-      "menu": [
-        "test pasta",
-        "test wine",
-        "test tofu with soy sauce"
-      ],
-      "note": "test",
-      "print": {
-        "file": "prints/2026-12-30.webp",
-        "dish": "test tofu with soy sauce",
-        "subject": "A block of tofu cut into six rectangular cubes, arranged in a shallow dish with a dark soy sauce pool, a few scallion rings scattered on top, and one pair of chopsticks resting beside it.",
-        "ink": null,
-        "seed": 8287,
-        "w": 720,
-        "h": 549
-      }
     }
   ]
 }
