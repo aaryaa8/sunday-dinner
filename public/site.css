@@ -7,7 +7,7 @@
   --ink-soft: #3A3D4C;
   --cobalt: #2A5EA3;         /* the zigzag's ink, from the runner photo */
   --slate: #242D40;          /* the frame band's ink */
-  --oak: #B07D46;            /* Michelle's table, from public/runner/table.webp */
+  --oak: #C0B1A0;            /* Michelle's table, from public/runner/table.webp */
   --edge: 96px;              /* printed border with its hem, from the runner photo */
   --pad: clamp(22px, 5vw, 52px);
 }

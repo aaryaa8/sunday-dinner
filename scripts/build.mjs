@@ -69,7 +69,7 @@ const html = `<!doctype html>
 <meta name="description" content="${esc(desc)}">
 <meta property="og:title" content="Sunday Dinner">
 <meta property="og:description" content="${esc(desc)}">
-<meta name="theme-color" content="#B07D46">
+<meta name="theme-color" content="#C0B1A0">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="preload" href="fonts/alegreya.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
