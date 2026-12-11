@@ -1,7 +1,7 @@
 # Sunday Dinner
 
 Michelle's Sunday family dinners in San Francisco, one block print a week.
-The page lives at [sundaydinner.aaryaakamdar.com](https://sundaydinner.aaryaakamdar.com).
+The page lives at [michellesundaydinner.aaryaakamdar.com](https://michellesundaydinner.aaryaakamdar.com).
 
 ## How a dinner gets onto the page
 
@@ -15,7 +15,7 @@ Michelle's link, `/add/#<FORM_KEY>`, can also change a dinner that is already on
 ## Settings
 
 - **GitHub repository secret** `OPENAI_API_KEY`: the image model's key. A monthly spending limit on that account keeps the cost bounded.
-- **GitHub Pages**: source "GitHub Actions", custom domain `sundaydinner.aaryaakamdar.com`, with a DNS CNAME record from `sundaydinner` to `aaryaa8.github.io`.
+- **GitHub Pages**: source "GitHub Actions", custom domain `michellesundaydinner.aaryaakamdar.com`, with a DNS CNAME record from `michellesundaydinner` to `aaryaa8.github.io`.
 - **Apps Script properties**: `GITHUB_TOKEN` (a fine-grained token for this repository only, with Contents read and write) and `FORM_KEY`. The script is deployed as a web app that runs as its owner and that anyone can reach; its URL goes in `RELAY` at the top of the script in `public/add/index.html`.
 
 ## Working on it
