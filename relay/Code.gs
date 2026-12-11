@@ -13,6 +13,8 @@
  */
 const REPO = 'aaryaa8/sunday-dinner';
 const SENDS_PER_HOUR = 30;
+// Michelle's key, if it isn't set as the FORM_KEY script property. Left empty in the public copy.
+const FORM_KEY_FALLBACK = '';
 
 function doPost(e) {
   let out;
@@ -33,7 +35,7 @@ function appsScriptEnv() {
   const props = PropertiesService.getScriptProperties();
   return {
     token: props.getProperty('GITHUB_TOKEN') || '',
-    formKey: props.getProperty('FORM_KEY') || '',
+    formKey: props.getProperty('FORM_KEY') || FORM_KEY_FALLBACK,
     cache: CacheService.getScriptCache(),
     fetch: (url, opts) => {
       const r = UrlFetchApp.fetch(url, Object.assign({ muteHttpExceptions: true }, opts));
