@@ -50,9 +50,13 @@ function dinner(e) {
 </article>`;
 }
 
+// a Sunday without a dinner: the same date heading and note as a dinner, "No dinner" where the menu goes
 function skipped(e) {
-  const note = e.note ? ` <span class="note">${esc(e.note)}</span>` : "";
-  return `<p class="skip"><span class="date">${day(e.date)}</span> <span class="nd">no dinner</span>${note}</p>`;
+  const note = e.note ? `<p class="note">${esc(e.note)}</p>` : "";
+  return `<article class="dinner skip" id="sunday-${e.date}">
+  <h2><a href="#sunday-${e.date}">${day(e.date)}</a></h2>
+  <p class="menu nd">No dinner</p>${note}
+</article>`;
 }
 
 const body = [...sorted].reverse().map((e) => (e.skipped ? skipped(e) : dinner(e))).join("\n");
