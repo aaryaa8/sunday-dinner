@@ -1,0 +1,211 @@
+{
+  "_note": "Source: list from Aaryaa, 10 Dec 2026. Notes in () are shown in the handwriting font. Dates are when the dinner actually happened; it's still called Sunday dinner when it moves.",
+  "dinners": [
+    {
+      "date": "2026-08-20",
+      "menu": [
+        "Shrimp and corn spaghetti"
+      ],
+      "print": {
+        "file": "prints/2026-08-20.webp",
+        "w": 720,
+        "h": 528,
+        "dish": "Shrimp and corn spaghetti",
+        "subject": "A tangled nest of spaghetti piled in a shallow mound, with several curled shrimp and scattered corn kernels woven through the strands, plus a few looping noodles falling loose at the edges.",
+        "ink": null,
+        "seed": 6652
+      }
+    },
+    {
+      "date": "2026-08-23",
+      "menu": [
+        "Spaghetti bolognese",
+        "Salad"
+      ],
+      "print": {
+        "file": "prints/2026-08-23.webp",
+        "w": 720,
+        "h": 484,
+        "dish": "Spaghetti bolognese",
+        "subject": "A loose mound of long spaghetti strands topped with a thick meat sauce, with a few visible curls of pasta escaping around the edges and small chunky bits throughout.",
+        "ink": null,
+        "seed": 6655
+      }
+    },
+    {
+      "date": "2026-08-30",
+      "menu": [],
+      "note": "I don't remember but Keira was here"
+    },
+    {
+      "date": "2026-09-06",
+      "skipped": true
+    },
+    {
+      "date": "2026-09-13",
+      "menu": [
+        "Pizza",
+        "Two salads"
+      ],
+      "print": {
+        "file": "prints/2026-09-13.webp",
+        "w": 720,
+        "h": 641,
+        "dish": "Pizza",
+        "subject": "One round pizza with a puffy, irregular crust, a few scattered toppings, and visible melted cheese stretching across the surface, cut into several triangular slices.",
+        "ink": null,
+        "seed": 6745
+      }
+    },
+    {
+      "date": "2026-09-20",
+      "menu": [
+        "Tomato and fish trays",
+        "Salad with roasted potatoes"
+      ],
+      "print": {
+        "file": "prints/2026-09-20.webp",
+        "w": 720,
+        "h": 470,
+        "dish": "Tomato and fish trays",
+        "subject": "A rectangular tray holding several small whole fish laid side by side in a bed of chunky tomato sauce, with a few tomato wedges and scattered juices filling the corners.",
+        "ink": null,
+        "seed": 6752
+      }
+    },
+    {
+      "date": "2026-09-27",
+      "menu": [
+        "Enchiladas",
+        "Cauliflower salad"
+      ],
+      "print": {
+        "file": "prints/2026-09-27.webp",
+        "w": 720,
+        "h": 471,
+        "dish": "Enchiladas",
+        "subject": "Three rolled enchiladas overlap in a shallow row, each a tight cylinder with open ends, topped with a stripe of sauce and scattered cheese, with a few beans and sauce pooling around them.",
+        "ink": null,
+        "seed": 6759
+      }
+    },
+    {
+      "date": "2026-10-04",
+      "menu": [],
+      "note": "Aaryaa wasn't there"
+    },
+    {
+      "date": "2026-10-11",
+      "menu": [],
+      "note": "Aaryaa wasn't there"
+    },
+    {
+      "date": "2026-10-18",
+      "skipped": true
+    },
+    {
+      "date": "2026-10-25",
+      "menu": [
+        "Salmon",
+        "Steak",
+        "Peppers that made everyone cry",
+        "Salad"
+      ],
+      "print": {
+        "file": "prints/2026-10-25.webp",
+        "w": 720,
+        "h": 523,
+        "dish": "Peppers that made everyone cry",
+        "subject": "A small heap of long, wrinkled peppers, three to five pods overlapping in a loose pile, with tapered tips, curved stems, and a few open slits showing seeds.",
+        "ink": null,
+        "seed": 6857
+      }
+    },
+    {
+      "date": "2026-11-01",
+      "menu": [
+        "Mussels!"
+      ],
+      "note": "Hank did the dishes and organised them",
+      "print": {
+        "file": "prints/2026-11-01.webp",
+        "w": 720,
+        "h": 578,
+        "dish": "Mussels!",
+        "subject": "A clustered heap of a dozen open mussel shells, some tilted upright and some overlapping, with a few dark oblong shells partly peeled back to reveal pale flesh and trailing broth lines.",
+        "ink": null,
+        "seed": 6933
+      }
+    },
+    {
+      "date": "2026-11-08",
+      "menu": [
+        "Armenian lamb",
+        "Green beans",
+        "Shrimp"
+      ],
+      "print": {
+        "file": "prints/2026-11-08.webp",
+        "w": 720,
+        "h": 457,
+        "dish": "Armenian lamb",
+        "subject": "A single roasted lamb cut, broad and uneven, with a thick browned outer crust and a few visible bone ends, sitting as one compact centerpiece.",
+        "ink": null,
+        "seed": 6940
+      }
+    },
+    {
+      "date": "2026-11-15",
+      "menu": [
+        "Roasted chicken",
+        "Cauliflower salad",
+        "Squash and farro salad"
+      ],
+      "print": {
+        "file": "prints/2026-11-15.webp",
+        "w": 720,
+        "h": 472,
+        "dish": "Roasted chicken",
+        "subject": "One whole roasted chicken, plump and intact, with both legs tucked under, wings folded close, and a browned, rounded body that sits low and centered.",
+        "ink": null,
+        "seed": 6947
+      }
+    },
+    {
+      "date": "2026-11-22",
+      "menu": [
+        "Taco night!"
+      ],
+      "print": {
+        "file": "prints/2026-11-22.webp",
+        "w": 720,
+        "h": 490,
+        "dish": "Taco night!",
+        "subject": "Three folded corn tortillas filled with crumbled meat, shredded lettuce, diced tomato, and a wedge of lime beside them, with one taco slightly open to show the layers.",
+        "ink": null,
+        "seed": 6954
+      }
+    },
+    {
+      "date": "2026-11-27",
+      "skipped": true,
+      "note": "Michelle was in Mexico"
+    },
+    {
+      "date": "2026-12-06",
+      "menu": [
+        "Cheese tortellini bolognese",
+        "Cheese tortellini in vodka sauce"
+      ],
+      "print": {
+        "file": "prints/2026-12-06.webp",
+        "w": 720,
+        "h": 506,
+        "dish": "Cheese tortellini bolognese",
+        "subject": "A mound of small ring-shaped tortellini piled together, with a thick bolognese sauce pooling and clinging between the folds, a few visible pasta ends and meaty sauce bits.",
+        "ink": null,
+        "seed": 7038
+      }
+    }
+  ]
+}

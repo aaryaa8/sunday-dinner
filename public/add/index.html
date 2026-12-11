@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add a dinner · Sunday Dinner</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#A8713F">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="preload" href="../fonts/alegreya.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<main class="runner add">
+<header>
+  <h1>Add a dinner</h1>
+  <p class="intro"><a class="back" href="../">See all the dinners</a></p>
+</header>
+
+<form id="form" novalidate>
+  <div class="field">
+    <label for="date">Date</label>
+    <input type="date" id="date" name="date" required>
+    <p class="hint" id="existing" hidden></p>
+  </div>
+
+  <label class="check"><input type="checkbox" id="skipped"> No dinner this week</label>
+
+  <div id="dinner-fields">
+    <div class="field">
+      <label for="menu">What was cooked and brought</label>
+      <textarea id="menu" rows="5" placeholder="One dish per line"></textarea>
+      <p class="hint" id="print-hint">A block print of one dish is drawn from the menu after you send it.</p>
+    </div>
+    <div class="pair">
+      <div class="field">
+        <label for="people">People at the table <span class="opt">optional</span></label>
+        <input type="number" id="people" inputmode="numeric" min="1" max="200">
+      </div>
+      <div class="field">
+        <label for="bottles">Bottles of wine <span class="opt">optional</span></label>
+        <input type="number" id="bottles" inputmode="numeric" min="1" max="200">
+      </div>
+    </div>
+  </div>
+
+  <div class="trap" aria-hidden="true">
+    <label for="website">Leave this empty</label>
+    <input type="text" id="website" tabindex="-1" autocomplete="off">
+  </div>
+
+  <div class="field">
+    <label for="note">A note <span class="opt">optional</span></label>
+    <input type="text" id="note" maxlength="160" placeholder="Hank did the dishes">
+  </div>
+
+  <div id="current" class="preview" hidden>
+    <img id="current-img" alt="">
+    <p class="hint">The print this dinner has now.</p>
+    <label class="check"><input type="checkbox" id="newprint"> Draw a new print</label>
+  </div>
+
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+
+  <div class="actions">
+    <button type="button" class="primary" id="send">Add this dinner</button>
+  </div>
+</form>
+
+<div id="done" hidden>
+  <p class="done-line" id="done-line" role="status" aria-live="polite"></p>
+  <p><a class="back" href="../">See all the dinners</a> · <a class="back" href="./">Add another</a></p>
+</div>
+</main>
+
+<script>
+{
+  // The Google Apps Script web app that passes posts on to GitHub (relay/Code.gs).
+  const RELAY = "";
+  const REPO = "aaryaa8/sunday-dinner";
+  const DATA = `https://api.github.com/repos/${REPO}/contents/data/dinners.json?ref=main`;
+
+  const $ = (id) => document.getElementById(id);
+  const KEY = "sd-form-key";
+  let key = null, dinners = [], busy = false;
+  const opened = Date.now();
+
+  // Michelle's key arrives once in the link's #, then lives in this browser
+  try {
+    if (location.hash.length > 1) {
+      localStorage.setItem(KEY, decodeURIComponent(location.hash.slice(1)));
+      history.replaceState(null, "", location.pathname);
+    }
+    key = localStorage.getItem(KEY);
+  } catch (e) {
+    key = location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : null;
+  }
+
+  const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const human = (iso) => { const [y, m, d] = iso.split("-").map(Number); return `${d} ${MONTHS[m - 1]} ${y}`; };
+  const today = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
+  const menuLines = () => $("menu").value.split("\n").map((s) => s.trim()).filter(Boolean);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function say(text, kind) {
+    $("status").textContent = text || "";
+    $("status").className = "status" + (kind ? " " + kind : "");
+  }
+
+  const existing = () => dinners.find((d) => d.date === $("date").value);
+  // anyone can add a dinner; only Michelle's link can change one that's there
+  const locked = () => !!existing() && !key;
+
+  function refresh() {
+    const skipped = $("skipped").checked;
+    const old = existing();
+    $("dinner-fields").hidden = skipped;
+    $("current").hidden = skipped || !(old && old.print);
+    $("print-hint").hidden = !!old;
+    $("send").textContent = old ? "Save the changes" : skipped ? "Save" : "Add this dinner";
+    $("send").disabled = busy || locked();
+  }
+
+  let shown = null;   // the saved dinner whose details are in the fields right now
+
+  function fill() {
+    const old = existing();
+    $("newprint").checked = false;
+    if (!old && shown) {
+      // moving off a saved dinner: start clean, so its details aren't sent with a new one
+      $("skipped").checked = false;
+      for (const id of ["menu", "people", "bottles", "note"]) $(id).value = "";
+    }
+    shown = old || null;
+    if (old) {
+      $("existing").hidden = false;
+      $("existing").textContent = key
+        ? `${human(old.date)} is already on the page. Saving changes it.`
+        : `${human(old.date)} already has a dinner on the page. Only Michelle can change it; pick another date to add one.`;
+      $("skipped").checked = !!old.skipped;
+      $("menu").value = (old.menu || []).join("\n");
+      $("people").value = old.people || "";
+      $("bottles").value = old.bottles || "";
+      $("note").value = old.note || "";
+      if (old.print) {
+        // straight from GitHub, which has a new print a minute before the page does
+        const img = $("current-img");
+        img.onerror = () => { img.onerror = null; img.src = "../" + old.print.file; };
+        img.src = `https://raw.githubusercontent.com/${REPO}/main/public/${old.print.file}`;
+        img.alt = "Current print";
+      }
+    } else {
+      $("existing").hidden = true;
+    }
+    say("");
+    refresh();
+  }
+
+  async function load() {
+    try {
+      const r = await fetch(DATA, { headers: { Accept: "application/vnd.github.raw+json" }, cache: "no-store" });
+      if (!r.ok) throw new Error(r.status);
+      return (await r.json()).dinners || [];
+    } catch (e) {
+      const r = await fetch("../dinners.json", { cache: "no-store" });
+      return (await r.json()).dinners || [];
+    }
+  }
+
+  // the dinner counts as saved once GitHub's copy matches what was sent
+  const same = (a, b) => !!a && !!a.skipped === !!b.skipped && (a.note || "") === (b.note || "").trim()
+    && (a.menu || []).join("\n") === (b.skipped ? [] : b.menu).join("\n");
+
+  async function watch(sent) {
+    const start = Date.now();
+    const line = (t) => { $("done-line").textContent = t; };
+    line(`Thank you. ${human(sent.date)} is on its way: ${sent.skipped || !sent.menu.length ? "it" : "the print"} takes two or three minutes, and the page catches up a minute after that.`);
+    while (Date.now() - start < 9 * 60 * 1000) {
+      await sleep(15000);
+      try {
+        const d = (await load()).find((x) => x.date === sent.date);
+        if (same(d, sent)) {
+          line(`${human(sent.date)} is saved${d.print && !sent.skipped ? ", with a print of " + (d.print.dish || "the dinner").toLowerCase() : ""}. The page shows it within a minute.`);
+          return;
+        }
+      } catch (e) { /* keep waiting */ }
+    }
+    line(`${human(sent.date)} is taking longer than it should. Look at the page in a few minutes, and if the dinner isn't there, tell Aaryaa.`);
+  }
+
+  async function send() {
+    if (!$("date").value) return say("Pick a date first.", "bad");
+    if (!RELAY) return say("The form isn't connected yet. Tell Aaryaa.", "bad");
+    const dinner = {
+      date: $("date").value, skipped: $("skipped").checked, menu: menuLines(),
+      people: $("people").value, bottles: $("bottles").value, note: $("note").value,
+    };
+    if (!dinner.skipped && !dinner.menu.length && !dinner.note.trim()) return say("Add at least one dish or a note.", "bad");
+    busy = true; refresh(); say("Sending.");
+    try {
+      const r = await fetch(RELAY, { method: "POST", body: JSON.stringify({
+        dinner, key: key || undefined, new_print: $("newprint").checked,
+        website: $("website").value, typing_ms: Date.now() - opened,
+      }) });
+      const res = await r.json();
+      if (!res.ok) throw new Error(res.error || "That didn't go through. Try again in a minute.");
+      $("form").hidden = true; $("done").hidden = false;
+      watch(dinner);
+    } catch (e) {
+      say(e instanceof SyntaxError || e instanceof TypeError ? "That didn't go through. Check the connection and try again." : e.message, "bad");
+    } finally {
+      busy = false; refresh();
+    }
+  }
+
+  $("date").value = today();
+  $("date").addEventListener("change", fill);
+  $("skipped").addEventListener("change", refresh);
+  $("send").addEventListener("click", send);
+  $("form").addEventListener("submit", (e) => e.preventDefault());
+
+  load().then((d) => { dinners = d; fill(); }).catch(() => refresh());
+  refresh();
+}
+</script>
+</body>
+</html>

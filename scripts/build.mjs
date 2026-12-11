@@ -1,0 +1,105 @@
+// Builds the one-page site from data/dinners.json into dist/.
+// No dependencies: node scripts/build.mjs
+import { readFileSync, writeFileSync, rmSync, mkdirSync, cpSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const dist = join(root, "dist");
+const { dinners } = JSON.parse(readFileSync(join(root, "data/dinners.json"), "utf8"));
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+  "August", "September", "October", "November", "December"];
+
+// typographic apostrophes and quotes, then HTML-escape
+const typo = (s) => String(s).replace(/(\w)'(\w)/g, "$1’$2").replace(/'/g, "’").replace(/"([^"]*)"/g, "“$1”");
+const esc = (s) => typo(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const parts = (iso) => { const [y, m, d] = iso.split("-").map(Number); return { y, m, d }; };
+// "6 December 2026", kept on one line
+const day = (iso) => { const { y, m, d } = parts(iso); return `${d}\u00a0${MONTHS[m - 1]}\u00a0${y}`; };
+
+// number the dinners that happened, oldest first
+const sorted = [...dinners].sort((a, b) => a.date.localeCompare(b.date));
+let n = 0;
+for (const e of sorted) if (!e.skipped) e.num = ++n;
+
+function tally(e) {
+  const bits = [];
+  if (e.people) bits.push(`${e.people} ${e.people === 1 ? "person" : "people"}`);
+  if (e.bottles) bits.push(`${e.bottles} ${e.bottles === 1 ? "bottle" : "bottles"} of wine`);
+  return bits.length ? `<p class="tally">${bits.join(", ")}</p>` : "";
+}
+
+function altText(e) {
+  const dish = e.print?.dish || e.menu?.[0] || "the dinner";
+  return `Block print of ${dish.replace(/!$/, "").toLowerCase()}`;
+}
+
+let eager = 3;
+function dinner(e) {
+  const id = `dinner-${e.num}`;
+  const note = e.note ? `<p class="note">${esc(e.note)}</p>` : "";
+  const menu = e.menu?.length ? `<ul class="menu">${e.menu.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : "";
+  const print = e.print
+    ? `<img class="print" src="${esc(e.print.file)}" alt="${esc(altText(e))}" width="${e.print.w || 720}" height="${e.print.h || 720}"${eager-- > 0 ? "" : ' loading="lazy"'} decoding="async">`
+    : "";
+  return `<article class="dinner" id="${id}">
+  <h2><a href="#${id}">${day(e.date)}</a></h2>
+  ${print}${menu}${tally(e)}${note}
+  <p class="no">Dinner ${e.num}</p>
+</article>`;
+}
+
+function skipped(e) {
+  const note = e.note ? ` <span class="note">${esc(e.note)}</span>` : "";
+  return `<p class="skip"><span class="date">${day(e.date)}</span> <span class="nd">no dinner</span>${note}</p>`;
+}
+
+const body = [...sorted].reverse().map((e) => (e.skipped ? skipped(e) : dinner(e))).join("\n");
+
+const intro = "Michelle’s Sunday family dinners";
+const desc = `Every dinner at Michelle’s in San Francisco: the date, what was cooked and brought, and a block print of the dish.`;
+
+const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunday Dinner</title>
+<meta name="description" content="${esc(desc)}">
+<meta property="og:title" content="Sunday Dinner">
+<meta property="og:description" content="${esc(desc)}">
+<meta name="theme-color" content="#A8713F">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="preload" href="fonts/alegreya.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main class="runner">
+<header>
+  <h1>Sunday Dinner</h1>
+  <p class="intro">${intro}</p>
+</header>
+${body}
+<footer>
+  <p class="add-link"><a class="back" href="add/">Add a dinner</a></p>
+  <p>Kept by Aaryaa. Dishes from Michelle and whoever brought something. The prints are made by an image model, from the fish on Michelle’s table runner.</p>
+</footer>
+</main>
+</body>
+</html>
+`;
+
+rmSync(dist, { recursive: true, force: true });
+mkdirSync(dist, { recursive: true });
+cpSync(join(root, "public"), dist, { recursive: true });
+writeFileSync(join(dist, "index.html"), html);
+// the form reads this to fill in a dinner that's already on the page
+writeFileSync(join(dist, "dinners.json"), JSON.stringify({ dinners: sorted.map(({ num, ...e }) => e) }));
+writeFileSync(join(dist, "404.html"), `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not here · Sunday Dinner</title><link rel="icon" href="/favicon.png" type="image/png"><link rel="stylesheet" href="/site.css"></head>
+<body><main class="runner"><header><h1>Not on the table</h1>
+<p class="intro">There’s no page at this address. <a class="back" href="/">All the dinners are on the front page.</a></p></header></main></body></html>
+`);
+console.log(`built dist/ with ${n} dinners and ${sorted.length - n} skipped Sundays`);

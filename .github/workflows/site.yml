@@ -1,0 +1,67 @@
+# Builds the page and publishes it on GitHub Pages.
+# Runs on every push to main, and for every dinner sent from the form
+# (the relay in relay/Code.gs sends a repository_dispatch "add-dinner").
+name: Site
+
+on:
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [add-dinner]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  add:
+    if: github.event_name == 'repository_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.save.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # The post is read from the event file by the script, never pasted into a shell line.
+      - id: save
+        run: python3 scripts/add_dinner.py
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+
+  deploy:
+    needs: add
+    if: ${{ !cancelled() && (needs.add.result == 'skipped' || needs.add.outputs.changed == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node scripts/build.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
