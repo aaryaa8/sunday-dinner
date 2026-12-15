@@ -10,8 +10,6 @@ The page lives at [michellesundaydinner.aaryaakamdar.com](https://michellesunday
 3. GitHub Actions (`.github/workflows/site.yml`) runs `scripts/add_dinner.py`. An image model draws one dish from the menu, `pipeline/printstep.py` turns the drawing into a slate block print in the manner of the fish on Michelle's table runner, and the dinner and its print are committed to `data/dinners.json` and `public/prints/`.
 4. The same run builds the page with `scripts/build.mjs` and publishes it on GitHub Pages. The whole trip takes about three minutes.
 
-The form's first box, "Tell us about the dinner", takes a line or two in plain words. The relay sends it to a small OpenAI model, which fills in the form's fields for the person to check before sending (relay script property `OPENAI_API_KEY`). On Sunday nights the relay also emails Michelle her link, unless that Sunday is already on the page (script property `REMINDER_TO`, started once with `setUpReminder`).
-
 Michelle's link, `/add/#<FORM_KEY>`, can also change a dinner that is already on the page, ask for a new print, or remove the dinner with its print. The site makes at most six prints a day, counted in `data/prints-made.json`.
 
 ## Settings

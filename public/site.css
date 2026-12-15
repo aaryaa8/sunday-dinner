@@ -87,9 +87,6 @@ footer .add-link { margin-bottom: 10px; font-size: 18px; }
   background: #fff; border: 1px solid var(--slate); border-radius: 2px; padding: 10px 12px; min-height: 48px;
 }
 .add textarea { line-height: 1.4; resize: vertical; }
-.describe .actions { margin-top: 12px; }
-.describe .status { margin: 10px 0 0; }
-.details-label { margin: 22px 0 18px; padding-top: 16px; border-top: 1px solid var(--slate); font-size: 16px; color: var(--ink-soft); }
 .add input:focus-visible, .add textarea:focus-visible, .add button:focus-visible, .check input:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: -6px 0 18px; }

@@ -25,16 +25,6 @@
     <p class="hint" id="existing" hidden></p>
   </div>
 
-  <div class="field describe">
-    <label for="describe">Tell us about the dinner</label>
-    <textarea id="describe" rows="3" maxlength="1200" placeholder="pasta, Keira’s salad, three pies, about 15 people, 9 bottles, Hank spilled wine on the runner"></textarea>
-    <p class="hint">A line or two is enough. On a phone, the microphone on the keyboard works too.</p>
-    <div class="actions"><button type="button" id="read">Fill in the form</button></div>
-    <p class="status" id="read-status" role="status" aria-live="polite"></p>
-  </div>
-
-  <p class="details-label" id="details-label">The details, to check or fill in yourself</p>
-
   <label class="check"><input type="checkbox" id="skipped"> No dinner this week</label>
 
   <div id="dinner-fields">
@@ -101,7 +91,7 @@
   try {
     if (location.hash.length > 1) {
       localStorage.setItem(KEY, decodeURIComponent(location.hash.slice(1)));
-      history.replaceState(null, "", location.pathname + location.search);
+      history.replaceState(null, "", location.pathname);
     }
     key = localStorage.getItem(KEY);
   } catch (e) {
@@ -131,8 +121,6 @@
     $("print-hint").hidden = !!old;
     $("send").textContent = old ? "Save the changes" : skipped ? "Save" : "Add this dinner";
     $("send").disabled = busy || locked();
-    $("read").disabled = busy || locked();
-    $("describe").disabled = locked();
     // Michelle's link can take a dinner off the page: one press asks, the second removes it
     $("remove").hidden = !(key && old);
     $("remove").disabled = busy;
@@ -246,35 +234,6 @@
     }
   }
 
-  // "Tell us about the dinner": the relay reads the description and the fields below fill in, to check before sending
-  async function readIt() {
-    const text = $("describe").value.trim();
-    const status = (t, kind) => { $("read-status").textContent = t || ""; $("read-status").className = "status" + (kind ? " " + kind : ""); };
-    if (!text) return status("Write a line or two about the dinner first.", "bad");
-    busy = true; refresh(); status("Reading it.");
-    try {
-      const r = await fetch(RELAY, { method: "POST", body: JSON.stringify({
-        read: true, text, key: key || undefined, website: $("website").value, typing_ms: Date.now() - opened,
-      }) });
-      const res = await r.json();
-      // a relay from before the description box answers "Pick a date." to this
-      if (!res.ok && res.error === "Pick a date.") throw new Error("The description box isn't switched on yet. Fill in the form below.");
-      if (!res.ok || !res.read) throw new Error(res.error || "Couldn't read that just now. Fill in the form below instead.");
-      const d = res.read;
-      $("skipped").checked = !!d.skipped;
-      $("menu").value = (d.menu || []).join("\n");
-      $("people").value = d.people || "";
-      $("bottles").value = d.bottles || "";
-      $("note").value = d.note || "";
-      status("Filled in below. Check it, then press the button at the bottom.");
-      $("details-label").scrollIntoView({ behavior: "smooth", block: "start" });
-    } catch (e) {
-      status(e instanceof SyntaxError || e instanceof TypeError ? "That didn't go through. Check the connection and try again." : e.message, "bad");
-    } finally {
-      busy = false; refresh();
-    }
-  }
-
   async function send() {
     if (!$("date").value) return say("Pick a date first.", "bad");
     if (!RELAY) return say("The form isn't connected yet. Tell Aaryaa.", "bad");
@@ -282,11 +241,7 @@
       date: $("date").value, skipped: $("skipped").checked, menu: menuLines(),
       people: $("people").value, bottles: $("bottles").value, note: $("note").value,
     };
-    if (!dinner.skipped && !dinner.menu.length && !dinner.note.trim()) {
-      // only the description written: read it first, so it can be checked before it goes on the page
-      if ($("describe").value.trim()) { say(""); return readIt(); }
-      return say("Add at least one dish or a note.", "bad");
-    }
+    if (!dinner.skipped && !dinner.menu.length && !dinner.note.trim()) return say("Add at least one dish or a note.", "bad");
     busy = true; refresh(); say("Sending.");
     try {
       const r = await fetch(RELAY, { method: "POST", body: JSON.stringify({
@@ -304,13 +259,10 @@
     }
   }
 
-  // the Sunday email links to ?date=…, so the form opens on that Sunday even if it's opened on Monday
-  const asked = new URLSearchParams(location.search).get("date");
-  $("date").value = /^20\d\d-\d\d-\d\d$/.test(asked || "") ? asked : today();
+  $("date").value = today();
   $("date").addEventListener("change", fill);
   $("skipped").addEventListener("change", refresh);
   $("send").addEventListener("click", send);
-  $("read").addEventListener("click", readIt);
   $("remove").addEventListener("click", removeDinner);
   $("form").addEventListener("submit", (e) => e.preventDefault());
 
