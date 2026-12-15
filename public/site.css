@@ -70,6 +70,7 @@ button.mark:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 4p
 .today a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 h1 { font-size: clamp(44px, 9vw, 64px); line-height: 1; font-weight: 700; margin: 0 0 14px; letter-spacing: -0.01em; text-wrap: balance; }
 .intro { margin: 0; max-width: 30em; font-size: 20px; color: var(--ink-soft); text-wrap: pretty; }
+.log { margin: 14px 0 0; font-size: 18px; }
 
 /* one dinner: words on the left, its print floated right so the menu wraps round it */
 .dinner { display: flow-root; margin: 0 0 44px; }

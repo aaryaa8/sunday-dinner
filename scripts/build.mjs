@@ -86,10 +86,11 @@ const html = `<!doctype html>
   <h1>Sunday Dinner</h1>
   <p class="intro">${intro}</p>
   <p class="today" id="today" hidden></p>
+  <p class="log"><a class="back" href="add/">Log a dinner</a></p>
 </header>
 ${body}
 <footer>
-  <p class="add-link"><a class="back" href="add/">Add a dinner</a></p>
+  <p class="add-link"><a class="back" href="add/">Log a dinner</a></p>
   <p>i’ll miss sunday dinners! - aaryaa</p>
 </footer>
 </main>
