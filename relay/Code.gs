@@ -6,13 +6,25 @@
  * the dinner on the page (scripts/add_dinner.py). The GitHub key stays in this
  * script's properties, out of sight of anyone using the form.
  *
+ * It also reads the "Tell us about the dinner" box: a sentence or two goes to a
+ * small OpenAI model and comes back as the form's fields, for the person to
+ * check before sending. And on Sunday nights it emails Michelle her link.
+ *
  * Script properties (Project Settings > Script properties):
- *   GITHUB_TOKEN  fine-grained token, this repository only, Contents: read and write
- *   FORM_KEY      the secret in Michelle's link (…/add/#FORM_KEY); lets her change or remove a dinner
+ *   GITHUB_TOKEN    fine-grained token, this repository only, Contents: read and write
+ *   FORM_KEY        the secret in Michelle's link (…/add/#FORM_KEY); lets her change or remove a dinner
+ *   OPENAI_API_KEY  for the description box
+ *   REMINDER_TO     who gets the Sunday email, e.g. michelle@example.com (commas for more than one)
  * Deploy > New deployment > Web app: execute as Me, access Anyone.
+ * Then run setUpReminder once from the editor (Run menu) to start the Sunday email.
  */
 const REPO = 'aaryaa8/sunday-dinner';
+const SITE = 'https://michellesundaydinner.aaryaakamdar.com/';
 const SENDS_PER_HOUR = 30;
+const READS_PER_HOUR = 60;
+const TEXT_MODEL = 'gpt-5.4-mini';
+const TIME_ZONE = 'America/Los_Angeles';
+const REMINDER_HOUR = 21;   // Sunday, 9 to 10pm in San Francisco
 // Michelle's key, if it isn't set as the FORM_KEY script property. Left empty in the public copy.
 const FORM_KEY_FALLBACK = '';
 
@@ -35,6 +47,7 @@ function appsScriptEnv() {
   const props = PropertiesService.getScriptProperties();
   return {
     token: props.getProperty('GITHUB_TOKEN') || '',
+    openaiKey: props.getProperty('OPENAI_API_KEY') || '',
     formKey: props.getProperty('FORM_KEY') || FORM_KEY_FALLBACK,
     cache: CacheService.getScriptCache(),
     fetch: (url, opts) => {
@@ -59,6 +72,8 @@ function handle(body, env) {
     method: 'post', contentType: 'application/json', headers: gh,
     payload: JSON.stringify({ event_type: 'add-dinner', client_payload: payload }),
   });
+
+  if (body.read === true) return read(body, env, trusted);
 
   if (body.remove === true) {
     if (!trusted) return no('Only Michelle can remove a dinner.');
@@ -89,6 +104,108 @@ function handle(body, env) {
   if (r.status !== 204) return no("That didn't go through (GitHub said " + r.status + '). Tell Aaryaa.');
   env.cache.put(hour, String(sent + 1), 3600);
   return { ok: true, date: d.date };
+}
+
+// "Tell us about the dinner": the description box, turned into the form's fields.
+// Nothing is saved here; the form fills in and the person checks it and sends it as usual.
+const READ_PROMPT = [
+  "You turn a host's quick description of one Sunday dinner into the fields of a form.",
+  "Read what they wrote and answer JSON only, with exactly these keys:",
+  "{\"skipped\": false, \"menu\": [], \"people\": null, \"bottles\": null, \"note\": \"\"}",
+  "",
+  "- skipped: true only if they say there was no dinner this week.",
+  "- menu: each dish or dessert that was cooked or brought, one per item, in the order written.",
+  "  Keep their words and any name attached (\"Keira's salad\"). Capitalise the first letter only.",
+  "  Fix obvious typos and write out shorthand (\"w\" -> \"with\", \"+\" -> \"and\").",
+  "  Split lists, also ones written without commas: \"pasta and two salads\" -> \"Pasta\", \"Two salads\";",
+  "  \"olives cheese bread\" -> \"Olives\", \"Cheese\", \"Bread\". Keep one dish's parts together:",
+  "  \"chicken with lemons and potatoes\" stays one line.",
+  "  Leave out drinks, counts of people or bottles, and anything that is not food.",
+  "- people: how many people came, as a whole number. \"About 15\" -> 15, \"12 or 13\" -> 13,",
+  "  a range -> its middle, rounded. null if they don't say.",
+  "- bottles: how many bottles of wine were drunk, as a whole number, the same way. null if not said.",
+  "- note: the one memorable thing about the night, in their own words, at most 160 characters,",
+  "  lower case is fine. A spill, a fire, a birthday, a first visit, who did the dishes.",
+  "  Never invent anything. Leave it \"\" if there is nothing beyond food and numbers.",
+].join('\n');
+
+function read(body, env, trusted) {
+  const no = (error) => ({ ok: false, error: error });
+  const text = String(body.text || '').trim().slice(0, 1200);
+  if (!text) return no('Write a line or two about the dinner first.');
+  if (!env.openaiKey) return no("The description box isn't switched on yet. Fill in the form below.");
+  const hour = 'reads-' + new Date().toISOString().slice(0, 13);
+  const done = Number(env.cache.get(hour) || 0);
+  if (!trusted && done >= READS_PER_HOUR) return no('Lots of descriptions read this hour. Fill in the form below.');
+  env.cache.put(hour, String(done + 1), 3600);
+
+  const r = env.fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'post', contentType: 'application/json',
+    headers: { Authorization: 'Bearer ' + env.openaiKey },
+    payload: JSON.stringify({ model: TEXT_MODEL, response_format: { type: 'json_object' },
+                              messages: [{ role: 'system', content: READ_PROMPT }, { role: 'user', content: text }] }),
+  });
+  let got;
+  try {
+    if (r.status !== 200) throw new Error(r.status);
+    got = JSON.parse(JSON.parse(r.text).choices[0].message.content);
+  } catch (e) {
+    return no("Couldn't read that just now. Fill in the form below instead.");
+  }
+  const count = (v) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= 1 && n <= 200 ? n : null; };
+  const menu = (Array.isArray(got.menu) ? got.menu : []).map((m) => String(m).trim().slice(0, 80)).filter(Boolean).slice(0, 12);
+  return { ok: true, read: {
+    skipped: got.skipped === true,
+    menu: got.skipped === true ? [] : menu,
+    people: count(got.people),
+    bottles: count(got.bottles),
+    note: String(got.note || '').trim().slice(0, 160),
+  } };
+}
+
+// Sunday night: email Michelle her link, unless that Sunday's dinner is already on the page.
+function sundayReminder() { remind(false); }
+
+// Run this from the editor to see the email now, whatever is on the page.
+function sendTestReminder() { remind(true); }
+
+function remind(always) {
+  const props = PropertiesService.getScriptProperties();
+  const to = props.getProperty('REMINDER_TO') || '';
+  if (!to) throw new Error('Set the REMINDER_TO script property to the address(es) to email.');
+  const key = props.getProperty('FORM_KEY') || FORM_KEY_FALLBACK;
+  const date = Utilities.formatDate(new Date(), TIME_ZONE, 'yyyy-MM-dd');
+  if (!always) {
+    const r = UrlFetchApp.fetch('https://api.github.com/repos/' + REPO + '/contents/data/dinners.json?ref=main', {
+      muteHttpExceptions: true,
+      headers: { Authorization: 'Bearer ' + props.getProperty('GITHUB_TOKEN'), Accept: 'application/vnd.github.raw+json' },
+    });
+    if (r.getResponseCode() === 200 && (JSON.parse(r.getContentText()).dinners || []).some((d) => d.date === date)) return;
+  }
+  const m = reminderEmail(date, key);
+  MailApp.sendEmail({ to: to, subject: m.subject, body: m.body, htmlBody: m.html, name: 'Sunday Dinner' });
+}
+
+function reminderEmail(date, key) {
+  const link = SITE + 'add/?date=' + date + (key ? '#' + encodeURIComponent(key) : '');
+  const example = 'pasta, Keira’s salad, three pies, about 15 people, 9 bottles, Hank spilled wine on the runner';
+  const subject = 'How was Sunday dinner? (' + human(date) + ')';
+  const body = 'How was dinner tonight?\n\nA line or two is enough, for example: ' + example + '.\n\n' +
+    'Add it here: ' + link + '\n\nNo dinner this week? Open the link and tick "No dinner this week".';
+  const html = '<div style="font-family:Georgia,serif;font-size:17px;line-height:1.5;color:#181B2E">' +
+    '<p>How was dinner tonight?</p>' +
+    '<p>A line or two is enough, for example: <i>' + example + '</i>.</p>' +
+    '<p><a href="' + link + '" style="color:#364D8E">Add ' + human(date) + '</a></p>' +
+    '<p style="color:#3A3D4C;font-size:15px">No dinner this week? Open the link and tick “No dinner this week”.</p></div>';
+  return { subject: subject, body: body, html: html, link: link };
+}
+
+// Run once from the editor: emails every Sunday between 9 and 10pm, San Francisco time.
+function setUpReminder() {
+  ScriptApp.getProjectTriggers().filter((t) => t.getHandlerFunction() === 'sundayReminder')
+    .forEach((t) => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('sundayReminder').timeBased().onWeekDay(ScriptApp.WeekDay.SUNDAY)
+    .atHour(REMINDER_HOUR).inTimezone(TIME_ZONE).create();
 }
 
 // The same limits as pipeline/dinner.py, so a mistake shows on the form straight away.
@@ -126,4 +243,4 @@ function human(iso) {
   return p[2] + ' ' + M[p[1] - 1] + ' ' + p[0];
 }
 
-if (typeof module !== 'undefined') module.exports = { handle, clean };
+if (typeof module !== 'undefined') module.exports = { handle, clean, read, reminderEmail, READ_PROMPT };
