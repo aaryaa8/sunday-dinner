@@ -1,0 +1,10 @@
+/* Wine stains (stains.js). A spilled dinner holds its stain: a canvas under the words,
+   multiplied over the cotton and the printed border so the weave shows through it. */
+.dinner[data-wine="spilled"] { position: relative; }
+.dinner > canvas.stain {
+  position: absolute;
+  z-index: -1;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+@media print { .dinner > canvas.stain { display: none; } }

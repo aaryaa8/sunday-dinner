@@ -35,6 +35,10 @@ function altText(e) {
   return `Block print of ${dish.replace(/!$/, "").toLowerCase()}`;
 }
 
+// a note that mentions spilled wine leaves a stain on the runner beside that dinner (public/stains.js)
+const SPILL = /\b(spill(?:ed|s|ing)?|spilt)\b|\bknock(?:ed)? over\b|\bwine stain/i;
+const spilled = (e) => !e.skipped && SPILL.test(e.note || "");
+
 let eager = 3;
 function dinner(e) {
   const id = `dinner-${e.num}`;
@@ -44,7 +48,7 @@ function dinner(e) {
     ? `<img class="print" src="${esc(e.print.file)}" alt="${esc(altText(e))}" width="${e.print.w || 720}" height="${e.print.h || 720}"${eager-- > 0 ? "" : ' loading="lazy"'} decoding="async">`
     : "";
   const label = e.print?.dish || e.menu?.[0] || e.note || "dinner";
-  return `<article class="dinner" id="${id}" data-date="${e.date}" data-label="${esc(label.replace(/!$/, ""))}">
+  return `<article class="dinner" id="${id}" data-date="${e.date}" data-label="${esc(label.replace(/!$/, ""))}"${spilled(e) ? ' data-wine="spilled"' : ""}>
   <h2><a href="#${id}">${day(e.date)}</a></h2>
   ${print}${menu}${tally(e)}${note}
   <p class="no">Dinner ${e.num}</p>
@@ -62,6 +66,7 @@ function skipped(e) {
 
 const body = [...sorted].reverse().map((e) => (e.skipped ? skipped(e) : dinner(e))).join("\n");
 
+const anySpill = dinners.some(spilled);
 const intro = "Michelle’s Sunday family dinners";
 const desc = `Every dinner at Michelle’s in San Francisco: the date, what was cooked and brought, and a block print of the dish.`;
 
@@ -78,7 +83,7 @@ const html = `<!doctype html>
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="preload" href="fonts/alegreya.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
-</head>
+${anySpill ? '<link rel="stylesheet" href="stains.css">\n' : ""}</head>
 <body>
 <main class="runner">
 <header>
@@ -94,7 +99,7 @@ ${body}
   <p>i’ll miss sunday dinners! - aaryaa</p>
 </footer>
 </main>
-<script src="surprises.js" defer></script>
+<script src="surprises.js" defer></script>${anySpill ? '\n<script src="stains.js" defer></script>' : ""}
 </body>
 </html>
 `;
