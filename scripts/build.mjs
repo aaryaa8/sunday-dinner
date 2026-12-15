@@ -35,9 +35,11 @@ function altText(e) {
   return `Block print of ${dish.replace(/!$/, "").toLowerCase()}`;
 }
 
-// a note that mentions spilled wine leaves a stain on the runner beside that dinner (public/stains.js)
+// wine stains on the runner (public/stains.js): every dinner whose note mentions a spill, and about
+// a third of the rest, picked from the date so the same dinners keep their stains on every visit
 const SPILL = /\b(spill(?:ed|s|ing)?|spilt)\b|\bknock(?:ed)? over\b|\bwine stain/i;
-const spilled = (e) => !e.skipped && SPILL.test(e.note || "");
+const fnv = (s) => { let x = 2166136261; for (const c of s) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619) >>> 0; } return x; };
+const spilled = (e) => !e.skipped && (SPILL.test(e.note || "") || fnv("red" + e.date) % 3 === 0);
 
 let eager = 3;
 function dinner(e) {
