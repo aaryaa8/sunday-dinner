@@ -43,7 +43,8 @@ function dinner(e) {
   const print = e.print
     ? `<img class="print" src="${esc(e.print.file)}" alt="${esc(altText(e))}" width="${e.print.w || 720}" height="${e.print.h || 720}"${eager-- > 0 ? "" : ' loading="lazy"'} decoding="async">`
     : "";
-  return `<article class="dinner" id="${id}">
+  const label = e.print?.dish || e.menu?.[0] || e.note || "dinner";
+  return `<article class="dinner" id="${id}" data-date="${e.date}" data-label="${esc(label.replace(/!$/, ""))}">
   <h2><a href="#${id}">${day(e.date)}</a></h2>
   ${print}${menu}${tally(e)}${note}
   <p class="no">Dinner ${e.num}</p>
@@ -53,7 +54,7 @@ function dinner(e) {
 // a Sunday without a dinner: the same date heading and note as a dinner, "No dinner" where the menu goes
 function skipped(e) {
   const note = e.note ? `<p class="note">${esc(e.note)}</p>` : "";
-  return `<article class="dinner skip" id="sunday-${e.date}">
+  return `<article class="dinner skip" id="sunday-${e.date}" data-date="${e.date}">
   <h2><a href="#sunday-${e.date}">${day(e.date)}</a></h2>
   <p class="menu nd">No dinner</p>${note}
 </article>`;
@@ -81,9 +82,10 @@ const html = `<!doctype html>
 <body>
 <main class="runner">
 <header>
-  <img class="mark" src="radish.webp" alt="" width="54" height="84">
+  <button class="mark dip" type="button" title="Pick a dinner at random" aria-label="Show a dinner at random"><img src="radish.webp" alt="" width="54" height="84"></button>
   <h1>Sunday Dinner</h1>
   <p class="intro">${intro}</p>
+  <p class="today" id="today" hidden></p>
 </header>
 ${body}
 <footer>
@@ -91,6 +93,7 @@ ${body}
   <p>i’ll miss sunday dinners! - aaryaa</p>
 </footer>
 </main>
+<script src="surprises.js" defer></script>
 </body>
 </html>
 `;

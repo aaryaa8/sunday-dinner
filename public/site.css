@@ -55,7 +55,19 @@ a:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 3px; border-
 
 header { margin-bottom: 56px; display: flow-root; }
 /* the radish: Aaryaa's watercolour, the one painted thing on the runner (pipeline/logo.py) */
-.mark { float: right; width: auto; height: 84px; margin: 0 -4px 12px 24px; }
+.mark { float: right; margin: 0 -4px 12px 24px; }
+img.mark, .mark img { display: block; width: auto; height: 84px; }
+/* on the dinners page the radish is a button: it picks a dinner at random (surprises.js) */
+button.mark { padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 30% 92%; }
+button.mark:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 4px; }
+@media (hover: hover) { button.mark { transition: transform .25s ease; } button.mark:hover { transform: rotate(-5deg); } }
+.mark.shake { animation: shake .55s ease-in-out; }
+.mark.sunday { animation: perk 1s ease-in-out .8s 2; }
+@keyframes shake { 25% { transform: rotate(-8deg); } 55% { transform: rotate(5deg); } 80% { transform: rotate(-2deg); } }
+@keyframes perk { 30% { transform: translateY(-4px) rotate(-4deg); } 60% { transform: translateY(0) rotate(3deg); } }
+.today { margin: 10px 0 0; font-size: 19px; font-style: italic; color: var(--cobalt); text-wrap: pretty; }
+.today span { display: block; }
+.today a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 h1 { font-size: clamp(44px, 9vw, 64px); line-height: 1; font-weight: 700; margin: 0 0 14px; letter-spacing: -0.01em; text-wrap: balance; }
 .intro { margin: 0; max-width: 30em; font-size: 20px; color: var(--ink-soft); text-wrap: pretty; }
 
@@ -68,6 +80,18 @@ h2 { margin: 0; font-size: 30px; line-height: 1.15; font-weight: 700; font-varia
 .tally { margin: 10px 0 0; font-size: 17px; color: var(--ink-soft); }
 .note { margin: 10px 0 0; font-style: italic; color: var(--cobalt); font-size: 21px; line-height: 1.35; max-width: 26em; text-wrap: pretty; }
 .print { float: right; width: clamp(130px, 42%, 290px); height: auto; margin: -30px 0 8px 24px; }
+/* a print below the fold waits, then lands like a block pressed onto the cloth (surprises.js) */
+.print.unstamped { opacity: 0; }
+.print.stamp { animation: stamp .5s cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes stamp {
+  0% { opacity: 0; transform: translateY(-8px) scale(1.05) rotate(var(--tilt, 0deg)); }
+  45% { opacity: .9; transform: translateY(0) scale(.99) rotate(0deg); }
+  100% { opacity: 1; transform: none; }
+}
+/* the dinner the radish picked */
+.picked h2 a { text-decoration: underline; text-decoration-color: var(--cobalt); text-underline-offset: 5px; text-decoration-thickness: 2px; }
+@media (prefers-reduced-motion: reduce) { .print.stamp, .mark.shake, .mark.sunday { animation: none; } }
+@media print { .print.unstamped { opacity: 1; } }
 
 /* Sundays without a dinner: the same date and note as a dinner, "No dinner" in place of the menu */
 .nd { font-style: italic; color: var(--ink-soft); }
@@ -125,7 +149,8 @@ footer .add-link { margin-bottom: 10px; font-size: 18px; }
   .menu { font-size: 21px; }
   .note { font-size: 20px; }
   h1 { font-size: 40px; }
-  .mark { height: 64px; margin-left: 16px; }
+  .mark { margin-left: 16px; }
+  img.mark, .mark img { height: 64px; }
   .print { width: 38%; margin: 4px -4px 6px 10px; }
   /* Remove sits under Save, on the same left edge */
   .actions { flex-direction: column; align-items: flex-start; }
