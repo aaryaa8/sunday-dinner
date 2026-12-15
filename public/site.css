@@ -105,7 +105,7 @@ footer .add-link { margin-bottom: 10px; font-size: 18px; }
 .add form { max-width: 34em; }
 .field { margin: 0 0 22px; }
 .field label { display: block; font-weight: 700; margin: 0 0 6px; }
-.opt { font-weight: 400; color: var(--ink-soft); font-size: 16px; }
+.opt { font-weight: 400; color: var(--ink-soft); font-size: 16px; white-space: nowrap; }
 .add input[type=date], .add input[type=number], .add input[type=text], .add textarea {
   display: block; width: 100%; font: inherit; font-size: 19px; color: var(--ink);
   background: #fff; border: 1px solid var(--slate); border-radius: 2px; padding: 10px 12px; min-height: 48px;
