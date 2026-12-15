@@ -206,6 +206,25 @@
         "ink": null,
         "seed": 7038
       }
+    },
+    {
+      "date": "2026-12-13",
+      "menu": [
+        "Tamales (chicken and veggie)",
+        "Tracy's amazing salad",
+        "Chocolate chess pie and See's candy"
+      ],
+      "people": 10,
+      "note": "michelle made tamales for 400 people and they were AMAZING",
+      "print": {
+        "file": "prints/2026-12-13.webp",
+        "dish": "Tamales (chicken and veggie)",
+        "subject": "A piled platter of dozens of wrapped tamales, some long and cylindrical with open husks, others folded neatly, with a few split ends revealing chicken and vegetable filling.",
+        "ink": null,
+        "seed": 2569,
+        "w": 720,
+        "h": 504
+      }
     }
   ]
 }
